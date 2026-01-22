@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="description" content="SalesPulse - Offline-first sales tracking for CH Afzal Grocery Store">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="SalesPulse">
+    <title>SalesPulse - CH Afzal Grocery Store</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icon-192.svg">
+    <link rel="apple-touch-icon" href="icon-192.svg">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body data-theme="nordic">
+    <!-- App Container -->
+    <div id="app" class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo">
+                        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 3v18h18"/>
+                            <path d="M18 9l-5-6-4 8-3-2"/>
+                        </svg>
+                        <span class="logo-text">SalesPulse</span>
+                    </div>
+                    <span class="store-name">CH Afzal Grocery</span>
+                </div>
+                <div class="header-right">
+                    <button id="syncBtn" class="icon-btn" title="Sync">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12a9 9 0 11-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                            <path d="M21 3v5h-5"/>
+                        </svg>
+                    </button>
+                    <div id="connectionStatus" class="connection-indicator online" title="Online">
+                        <span class="status-dot"></span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Home Tab -->
+            <section id="homeTab" class="tab-content active">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card glass today-card">
+                        <div class="stat-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 6v6l4 2"/>
+                            </svg>
+                            <span>Today</span>
+                        </div>
+                        <div class="stat-value" id="todaySales">Rs. 0</div>
+                        <div class="stat-comparison" id="todayComparison">
+                            <span class="comparison-icon up"></span>
+                            <span>vs yesterday</span>
+                        </div>
+                        <div class="stat-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="todayProgress" style="width: 0%"></div>
+                            </div>
+                            <span class="progress-label" id="todayTarget">0% of daily target</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glass yesterday-card">
+                        <div class="stat-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                                <path d="M16 2v4M8 2v4M3 10h18"/>
+                            </svg>
+                            <span>Yesterday</span>
+                        </div>
+                        <div class="stat-value" id="yesterdaySales">Rs. 0</div>
+                        <div class="stat-meta" id="yesterdayItems">0 transactions</div>
+                    </div>
+
+                    <div class="stat-card glass month-card">
+                        <div class="stat-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                                <path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>
+                            </svg>
+                            <span>This Month</span>
+                        </div>
+                        <div class="stat-value" id="monthSales">Rs. 0</div>
+                        <div class="stat-comparison" id="monthComparison">
+                            <span class="comparison-icon"></span>
+                            <span>vs last month</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glass streak-card">
+                        <div class="stat-header">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2z"/>
+                            </svg>
+                            <span>Target Streak</span>
+                        </div>
+                        <div class="stat-value" id="streakCount">0 days</div>
+                        <div class="streak-badges" id="streakBadges"></div>
+                    </div>
+                </div>
+
+                <!-- 7-Day Sparkline -->
+                <div class="card glass sparkline-card">
+                    <div class="card-header">
+                        <h3>Last 7 Days</h3>
+                        <span class="card-badge" id="weekTotal">Rs. 0</span>
+                    </div>
+                    <div class="sparkline-container">
+                        <canvas id="sparklineChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Search & Filter -->
+                <div class="search-bar glass">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Search sales...">
+                    <button id="clearSearch" class="clear-btn hidden">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6L6 18M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Recent Sales -->
+                <div class="card glass">
+                    <div class="card-header">
+                        <h3>Recent Sales</h3>
+                        <button id="viewAllSales" class="text-btn">View All</button>
+                    </div>
+                    <div class="sales-list" id="recentSalesList">
+                        <!-- Skeleton loader -->
+                        <div class="skeleton-item">
+                            <div class="skeleton shimmer"></div>
+                        </div>
+                        <div class="skeleton-item">
+                            <div class="skeleton shimmer"></div>
+                        </div>
+                        <div class="skeleton-item">
+                            <div class="skeleton shimmer"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Tab -->
+            <section id="analyticsTab" class="tab-content">
+                <!-- Period Selector -->
+                <div class="period-selector glass">
+                    <button class="period-btn active" data-period="7">7 Days</button>
+                    <button class="period-btn" data-period="30">30 Days</button>
+                    <button class="period-btn" data-period="90">90 Days</button>
+                    <button class="period-btn" data-period="365">1 Year</button>
+                </div>
+
+                <!-- Analytics Summary -->
+                <div class="analytics-summary">
+                    <div class="summary-card glass">
+                        <span class="summary-label">Total Revenue</span>
+                        <span class="summary-value" id="totalRevenue">Rs. 0</span>
+                    </div>
+                    <div class="summary-card glass">
+                        <span class="summary-label">Avg. Daily</span>
+                        <span class="summary-value" id="avgDaily">Rs. 0</span>
+                    </div>
+                    <div class="summary-card glass">
+                        <span class="summary-label">Best Day</span>
+                        <span class="summary-value" id="bestDay">Rs. 0</span>
+                    </div>
+                    <div class="summary-card glass">
+                        <span class="summary-label">Total Sales</span>
+                        <span class="summary-value" id="totalTransactions">0</span>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-grid">
+                    <div class="card glass chart-card">
+                        <div class="card-header">
+                            <h3>Revenue Trend</h3>
+                            <div class="chart-type-toggle">
+                                <button class="toggle-btn active" data-chart="line">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M3 3v18h18"/>
+                                        <path d="M18 9l-5-6-4 8-3-2"/>
+                                    </svg>
+                                </button>
+                                <button class="toggle-btn" data-chart="bar">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="12" width="4" height="9"/>
+                                        <rect x="10" y="8" width="4" height="13"/>
+                                        <rect x="17" y="4" width="4" height="17"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card glass chart-card">
+                        <div class="card-header">
+                            <h3>Sales Distribution</h3>
+                        </div>
+                        <div class="chart-container pie-container">
+                            <canvas id="distributionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card glass heatmap-card">
+                        <div class="card-header">
+                            <h3>Weekly Heatmap</h3>
+                        </div>
+                        <div class="heatmap-container" id="heatmapContainer">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Products -->
+                <div class="card glass">
+                    <div class="card-header">
+                        <h3>Top Categories</h3>
+                        <button id="exportCSV" class="icon-btn" title="Export CSV">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                                <path d="M7 10l5 5 5-5"/>
+                                <path d="M12 15V3"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="topProductsTable">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Sales</th>
+                                    <th>Revenue</th>
+                                    <th>Trend</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Generated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calendar Tab -->
+            <section id="calendarTab" class="tab-content">
+                <div class="calendar-header glass">
+                    <button id="prevMonth" class="icon-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 18l-6-6 6-6"/>
+                        </svg>
+                    </button>
+                    <h2 id="currentMonth">January 2024</h2>
+                    <button id="nextMonth" class="icon-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 18l6-6-6-6"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="calendar-stats glass">
+                    <div class="cal-stat">
+                        <span class="cal-stat-label">Month Total</span>
+                        <span class="cal-stat-value" id="calMonthTotal">Rs. 0</span>
+                    </div>
+                    <div class="cal-stat">
+                        <span class="cal-stat-label">Days Active</span>
+                        <span class="cal-stat-value" id="calDaysActive">0</span>
+                    </div>
+                    <div class="cal-stat">
+                        <span class="cal-stat-label">Target Met</span>
+                        <span class="cal-stat-value" id="calTargetMet">0 days</span>
+                    </div>
+                </div>
+
+                <div class="calendar-grid glass">
+                    <div class="calendar-weekdays">
+                        <span>Sun</span>
+                        <span>Mon</span>
+                        <span>Tue</span>
+                        <span>Wed</span>
+                        <span>Thu</span>
+                        <span>Fri</span>
+                        <span>Sat</span>
+                    </div>
+                    <div class="calendar-days" id="calendarDays">
+                        <!-- Generated by JS -->
+                    </div>
+                </div>
+
+                <div class="calendar-legend">
+                    <div class="legend-item">
+                        <span class="legend-dot below"></span>
+                        <span>Below Target</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot met"></span>
+                        <span>Target Met</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot exceeded"></span>
+                        <span>Exceeded</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Tab -->
+            <section id="settingsTab" class="tab-content">
+                <!-- Targets Section -->
+                <div class="card glass">
+                    <div class="card-header">
+                        <h3>Sales Targets</h3>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="12" r="6"/>
+                            <circle cx="12" cy="12" r="2"/>
+                        </svg>
+                    </div>
+                    <div class="settings-group">
+                        <div class="input-group">
+                            <label for="dailyTarget">Daily Target (Rs.)</label>
+                            <input type="number" id="dailyTarget" value="50000" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="weeklyTarget">Weekly Target (Rs.)</label>
+                            <input type="number" id="weeklyTarget" value="300000" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="monthlyTarget">Monthly Target (Rs.)</label>
+                            <input type="number" id="monthlyTarget" value="1200000" min="0">
+                        </div>
+                        <button id="saveTargets" class="btn primary">Save Targets</button>
+                    </div>
+                </div>
+
+                <!-- Theme Gallery -->
+                <div class="card glass">
+                    <div class="card-header">
+                        <h3>Theme Gallery</h3>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"/>
+                            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                        </svg>
+                    </div>
+                    <div class="theme-categories">
+                        <div class="theme-category">
+                            <h4>Light Modes</h4>
+                            <div class="theme-grid">
+                                <button class="theme-btn" data-theme="nordic" title="Nordic">
+                                    <span class="theme-preview nordic-preview"></span>
+                                    <span class="theme-name">Nordic</span>
+                                </button>
+                                <button class="theme-btn" data-theme="latte" title="Latte">
+                                    <span class="theme-preview latte-preview"></span>
+                                    <span class="theme-name">Latte</span>
+                                </button>
+                                <button class="theme-btn" data-theme="mint-ice" title="Mint Ice">
+                                    <span class="theme-preview mint-ice-preview"></span>
+                                    <span class="theme-name">Mint Ice</span>
+                                </button>
+                                <button class="theme-btn" data-theme="sakura" title="Sakura">
+                                    <span class="theme-preview sakura-preview"></span>
+                                    <span class="theme-name">Sakura</span>
+                                </button>
+                                <button class="theme-btn" data-theme="desert-sand" title="Desert Sand">
+                                    <span class="theme-preview desert-sand-preview"></span>
+                                    <span class="theme-name">Desert Sand</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="theme-category">
+                            <h4>Dark Modes</h4>
+                            <div class="theme-grid">
+                                <button class="theme-btn" data-theme="obsidian" title="Obsidian">
+                                    <span class="theme-preview obsidian-preview"></span>
+                                    <span class="theme-name">Obsidian</span>
+                                </button>
+                                <button class="theme-btn" data-theme="abyss" title="Abyss">
+                                    <span class="theme-preview abyss-preview"></span>
+                                    <span class="theme-name">Abyss</span>
+                                </button>
+                                <button class="theme-btn" data-theme="graphite" title="Graphite">
+                                    <span class="theme-preview graphite-preview"></span>
+                                    <span class="theme-name">Graphite</span>
+                                </button>
+                                <button class="theme-btn" data-theme="espresso" title="Espresso">
+                                    <span class="theme-preview espresso-preview"></span>
+                                    <span class="theme-name">Espresso</span>
+                                </button>
+                                <button class="theme-btn" data-theme="slate" title="Slate">
+                                    <span class="theme-preview slate-preview"></span>
+                                    <span class="theme-name">Slate</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="theme-category">
+                            <h4>Vibrant Modes</h4>
+                            <div class="theme-grid">
+                                <button class="theme-btn" data-theme="neon-cyber" title="Neon Cyber">
+                                    <span class="theme-preview neon-cyber-preview"></span>
+                                    <span class="theme-name">Neon Cyber</span>
+                                </button>
+                                <button class="theme-btn" data-theme="sunset-blaze" title="Sunset Blaze">
+                                    <span class="theme-preview sunset-blaze-preview"></span>
+                                    <span class="theme-name">Sunset Blaze</span>
+                                </button>
+                                <button class="theme-btn" data-theme="aurora" title="Aurora">
+                                    <span class="theme-preview aurora-preview"></span>
+                                    <span class="theme-name">Aurora</span>
+                                </button>
+                                <button class="theme-btn" data-theme="ocean-depths" title="Ocean Depths">
+                                    <span class="theme-preview ocean-depths-preview"></span>
+                                    <span class="theme-name">Ocean Depths</span>
+                                </button>
+                                <button class="theme-btn" data-theme="jungle-pulse" title="Jungle Pulse">
+                                    <span class="theme-preview jungle-pulse-preview"></span>
+                                    <span class="theme-name">Jungle Pulse</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Backup & Restore -->
+                <div class="card glass">
+                    <div class="card-header">
+                        <h3>Backup & Restore</h3>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                            <path d="M17 8l-5-5-5 5"/>
+                            <path d="M12 3v12"/>
+                        </svg>
+                    </div>
+                    <div class="settings-group">
+                        <div class="backup-info">
+                            <span>Last Backup:</span>
+                            <span id="lastBackupTime">Never</span>
+                        </div>
+                        <div class="btn-group">
+                            <button id="exportData" class="btn secondary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                                    <path d="M7 10l5 5 5-5"/>
+                                    <path d="M12 15V3"/>
+                                </svg>
+                                Export JSON
+                            </button>
+                            <button id="importData" class="btn secondary">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                                    <path d="M17 8l-5-5-5 5"/>
+                                    <path d="M12 3v12"/>
+                                </svg>
+                                Import JSON
+                            </button>
+                        </div>
+                        <input type="file" id="importFile" accept=".json" hidden>
+                    </div>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="card glass danger-card">
+                    <div class="card-header">
+                        <h3>Danger Zone</h3>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                            <path d="M12 9v4M12 17h.01"/>
+                        </svg>
+                    </div>
+                    <div class="settings-group">
+                        <p class="warning-text">This action cannot be undone. All data will be permanently deleted.</p>
+                        <button id="resetData" class="btn danger">Reset All Data</button>
+                    </div>
+                </div>
+
+                <!-- About Section -->
+                <div class="card glass about-card">
+                    <div class="about-logo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 3v18h18"/>
+                            <path d="M18 9l-5-6-4 8-3-2"/>
+                        </svg>
+                    </div>
+                    <h3>SalesPulse v1.0.0</h3>
+                    <p>Offline-first sales tracking PWA</p>
+                    <p class="about-store">CH Afzal Grocery Store</p>
+                    <p class="about-dev">Developed by Imran</p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav glass">
+            <button class="nav-btn active" data-tab="homeTab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+                    <path d="M9 22V12h6v10"/>
+                </svg>
+                <span>Home</span>
+            </button>
+            <button class="nav-btn" data-tab="analyticsTab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 3v18h18"/>
+                    <path d="M18 9l-5-6-4 8-3-2"/>
+                </svg>
+                <span>Analytics</span>
+            </button>
+            <button class="nav-btn" data-tab="calendarTab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <path d="M16 2v4M8 2v4M3 10h18"/>
+                </svg>
+                <span>Calendar</span>
+            </button>
+            <button class="nav-btn" data-tab="settingsTab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+                </svg>
+                <span>Settings</span>
+            </button>
+        </nav>
+
+        <!-- FAB -->
+        <button id="fab" class="fab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M5 12h14"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Add Sale Modal -->
+    <div id="addSaleModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Sale</h2>
+                <button class="modal-close">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="saleForm">
+                <input type="hidden" id="saleId">
+                <div class="input-group">
+                    <label for="saleDate">Date</label>
+                    <input type="date" id="saleDate" required>
+                </div>
+                <div class="input-group">
+                    <label for="saleAmount">Amount (Rs.)</label>
+                    <input type="number" id="saleAmount" placeholder="Enter amount" min="0" step="1" required>
+                </div>
+                <div class="input-group">
+                    <label for="saleItems">Items/Category</label>
+                    <select id="saleItems">
+                        <option value="general">General Items</option>
+                        <option value="grocery">Grocery</option>
+                        <option value="dairy">Dairy Products</option>
+                        <option value="beverages">Beverages</option>
+                        <option value="snacks">Snacks</option>
+                        <option value="household">Household</option>
+                        <option value="personal">Personal Care</option>
+                        <option value="frozen">Frozen Foods</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="saleNotes">Notes (Optional)</label>
+                    <textarea id="saleNotes" placeholder="Add notes..." rows="2"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn secondary modal-cancel">Cancel</button>
+                    <button type="submit" class="btn primary">Save Sale</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content glass confirm-modal">
+            <div class="confirm-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                    <path d="M12 9v4M12 17h.01"/>
+                </svg>
+            </div>
+            <h3 id="confirmTitle">Are you sure?</h3>
+            <p id="confirmMessage">This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn secondary" id="confirmCancel">Cancel</button>
+                <button class="btn danger" id="confirmAction">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Install Prompt -->
+    <div id="installPrompt" class="install-prompt glass hidden">
+        <div class="install-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                <path d="M7 10l5 5 5-5"/>
+                <path d="M12 15V3"/>
+            </svg>
+            <div class="install-text">
+                <strong>Install SalesPulse</strong>
+                <span>Add to home screen for offline access</span>
+            </div>
+        </div>
+        <div class="install-actions">
+            <button id="installDismiss" class="btn secondary small">Later</button>
+            <button id="installAccept" class="btn primary small">Install</button>
+        </div>
+    </div>
+
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

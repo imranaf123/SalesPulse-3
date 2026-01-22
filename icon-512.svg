@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGradient512" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3b82f6"/>
+      <stop offset="50%" style="stop-color:#6366f1"/>
+      <stop offset="100%" style="stop-color:#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="glowGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.2"/>
+      <stop offset="100%" style="stop-color:#ffffff;stop-opacity:0"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="512" height="512" rx="108" fill="url(#bgGradient512)"/>
+  
+  <!-- Glow overlay -->
+  <ellipse cx="200" cy="180" rx="200" ry="150" fill="url(#glowGradient)"/>
+  
+  <!-- Chart Container -->
+  <g transform="translate(80, 80)">
+    <!-- Grid lines (subtle) -->
+    <g opacity="0.15" stroke="white" stroke-width="2">
+      <line x1="48" y1="60" x2="304" y2="60"/>
+      <line x1="48" y1="120" x2="304" y2="120"/>
+      <line x1="48" y1="180" x2="304" y2="180"/>
+      <line x1="48" y1="240" x2="304" y2="240"/>
+    </g>
+    
+    <!-- Main Axis -->
+    <path d="M48 40 L48 280 L320 280" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.6"/>
+    
+    <!-- Area fill under chart -->
+    <path d="M64 220 L112 160 L176 200 L240 100 L304 140 L304 280 L64 280 Z" fill="white" opacity="0.15"/>
+    
+    <!-- Chart Line -->
+    <path d="M64 220 L112 160 L176 200 L240 100 L304 140" 
+          stroke="white" 
+          stroke-width="16" 
+          stroke-linecap="round" 
+          stroke-linejoin="round" 
+          fill="none"
+          filter="url(#glow)"/>
+    
+    <!-- Data Points with rings -->
+    <g filter="url(#glow)">
+      <circle cx="64" cy="220" r="16" fill="white"/>
+      <circle cx="64" cy="220" r="24" fill="none" stroke="white" stroke-width="4" opacity="0.4"/>
+      
+      <circle cx="112" cy="160" r="16" fill="white"/>
+      <circle cx="112" cy="160" r="24" fill="none" stroke="white" stroke-width="4" opacity="0.4"/>
+      
+      <circle cx="176" cy="200" r="16" fill="white"/>
+      <circle cx="176" cy="200" r="24" fill="none" stroke="white" stroke-width="4" opacity="0.4"/>
+      
+      <circle cx="240" cy="100" r="16" fill="white"/>
+      <circle cx="240" cy="100" r="24" fill="none" stroke="white" stroke-width="4" opacity="0.4"/>
+      
+      <circle cx="304" cy="140" r="16" fill="white"/>
+      <circle cx="304" cy="140" r="24" fill="none" stroke="white" stroke-width="4" opacity="0.4"/>
+    </g>
+    
+    <!-- Upward Arrow (success indicator) -->
+    <g transform="translate(240, 40)" filter="url(#glow)">
+      <path d="M0 48 L0 0 M-20 20 L0 0 L20 20" 
+            stroke="white" 
+            stroke-width="12" 
+            stroke-linecap="round" 
+            stroke-linejoin="round" 
+            fill="none"/>
+    </g>
+  </g>
+  
+  <!-- SalesPulse Text -->
+  <text x="256" y="456" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="48" font-weight="800" fill="white" text-anchor="middle" letter-spacing="2">
+    SALESPULSE
+  </text>
+  
+  <!-- Tagline -->
+  <text x="256" y="485" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="500" fill="white" text-anchor="middle" opacity="0.7">
+    CH Afzal Grocery Store
+  </text>
+</svg>
